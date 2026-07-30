@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Videos — StreamHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-collection-play"></i> My Videos</h4>
+  <a href="{{ url_for('upload') }}" class="btn btn-sh btn-sm"><i class="bi bi-plus-lg"></i> Upload</a>
+</div>
+
+{% if not videos %}
+<p class="text-secondary">You haven't uploaded any videos yet.</p>
+{% endif %}
+
+<div class="table-responsive">
+<table class="table table-sh align-middle">
+  <thead><tr>
+    <th>Video</th><th>Visibility</th><th>Status</th><th>Views</th><th>Uploaded</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for v in videos %}
+  <tr>
+    <td style="min-width:220px;">
+      <div class="d-flex gap-2 align-items-center">
+        <img src="{{ url_for('media_thumbnail', filename=v['thumbnail']) if v['thumbnail'] else 'https://placehold.co/120x68/18181f/555?text=SH' }}" width="90" style="border-radius:8px;">
+        <a href="{{ url_for('watch', video_id=v['id']) }}" class="text-light">{{ v['title'] }}</a>
+      </div>
+    </td>
+    <td><span class="badge bg-secondary text-capitalize">{{ v['visibility'] }}</span></td>
+    <td>
+      {% if v['processing_status'] == 'processing' %}<span class="badge bg-warning text-dark">Processing AI effects</span>
+      {% elif v['processing_status'] == 'failed' %}<span class="badge bg-danger">Failed</span>
+      {% else %}<span class="badge bg-success">Ready</span>{% endif %}
+    </td>
+    <td>{{ v['views'] }}</td>
+    <td class="small text-secondary">{{ v['created_at'] }}</td>
+    <td class="text-end">
+      <a href="{{ url_for('edit_video', video_id=v['id']) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-pencil"></i></a>
+      <a href="{{ url_for('video_analytics', video_id=v['id']) }}" class="btn btn-sm btn-outline-light"><i class="bi bi-bar-chart"></i></a>
+      <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#del{{ v['id'] }}"><i class="bi bi-trash"></i></button>
+    </td>
+  </tr>
+  <div class="modal fade" id="del{{ v['id'] }}" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content bg-dark">
+        <div class="modal-body">Delete "<strong>{{ v['title'] }}</strong>"? This can't be undone.</div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <form method="post" action="{{ url_for('delete_video', video_id=v['id']) }}">
+            <button class="btn btn-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

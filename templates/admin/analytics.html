@@ -1,0 +1,51 @@
+{% extends "admin/_admin_base.html" %}
+{% block title %}Analytics — StreamHub Admin{% endblock %}
+{% block admin_content %}
+<h4 class="mb-3">Platform Analytics</h4>
+
+<div class="card-sh p-3 mb-4">
+  <h6 class="mb-3">Top performing videos</h6>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr><th>#</th><th>Title</th><th>Creator</th><th>Category</th><th>Views</th></tr>
+      </thead>
+      <tbody>
+        {% for v in top_videos %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><a href="{{ url_for('watch', video_id=v.id) }}">{{ v.title }}</a></td>
+          <td>{{ v.username }}</td>
+          <td>{{ v.category }}</td>
+          <td>{{ v.views }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-secondary text-center py-3">No videos yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card-sh p-3">
+  <h6 class="mb-3">Views by category</h6>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr><th>Category</th><th>Videos</th><th>Total views</th></tr>
+      </thead>
+      <tbody>
+        {% for c in by_category %}
+        <tr>
+          <td>{{ c.category }}</td>
+          <td>{{ c.c }}</td>
+          <td>{{ c.v or 0 }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-secondary text-center py-3">No data yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

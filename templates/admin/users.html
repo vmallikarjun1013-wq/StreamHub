@@ -1,0 +1,29 @@
+{% extends "admin/_admin_base.html" %}
+{% block title %}Admin — Users{% endblock %}
+{% block admin_content %}
+<h4 class="mb-3">Users</h4>
+<div class="table-responsive">
+<table class="table table-sh align-middle">
+<thead><tr><th>Username</th><th>Email</th><th>Admin</th><th>Joined</th><th></th></tr></thead>
+<tbody>
+{% for u in users %}
+<tr>
+  <td>{{ u['username'] }}</td>
+  <td>{{ u['email'] }}</td>
+  <td>{% if u['is_admin'] %}<span class="badge bg-danger">Admin</span>{% else %}—{% endif %}</td>
+  <td class="small text-secondary">{{ u['created_at'] }}</td>
+  <td class="text-end">
+    <form method="post" action="{{ url_for('admin_toggle_admin', user_id=u['id']) }}" class="d-inline">
+      <button class="btn btn-sm btn-outline-light">{{ 'Revoke admin' if u['is_admin'] else 'Make admin' }}</button>
+    </form>
+    <form method="post" action="{{ url_for('admin_delete_user', user_id=u['id']) }}" class="d-inline"
+          onsubmit="return confirm('Delete this user and all their content?');">
+      <button class="btn btn-sm btn-outline-danger">Delete</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Analytics — {{ video['title'] }}{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-bar-chart"></i> Analytics: {{ video['title'] }}</h4>
+<div class="row">
+  <div class="col-6 col-md-3 mb-3">
+    <div class="card-sh p-3 text-center">
+      <div class="fs-3 fw-bold">{{ video['views'] }}</div>
+      <div class="text-secondary small">Views</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 mb-3">
+    <div class="card-sh p-3 text-center">
+      <div class="fs-3 fw-bold">{{ likes }}</div>
+      <div class="text-secondary small">Likes</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 mb-3">
+    <div class="card-sh p-3 text-center">
+      <div class="fs-3 fw-bold">{{ dislikes }}</div>
+      <div class="text-secondary small">Dislikes</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3 mb-3">
+    <div class="card-sh p-3 text-center">
+      <div class="fs-3 fw-bold">{{ comment_count }}</div>
+      <div class="text-secondary small">Comments</div>
+    </div>
+  </div>
+</div>
+<a href="{{ url_for('my_videos') }}" class="btn btn-outline-light">Back to My Videos</a>
+{% endblock %}

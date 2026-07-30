@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Settings — StreamHub{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-gear"></i> Settings</h4>
+
+<div class="card-sh p-3 mb-3">
+  <h6>Profile</h6>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="form_type" value="profile">
+    <label class="form-label">Profile picture</label>
+    <input type="file" name="avatar" class="form-control mb-3" accept="image/*">
+    <label class="form-label">Bio</label>
+    <textarea name="bio" class="form-control mb-3" rows="3">{{ user['bio'] }}</textarea>
+    <button class="btn btn-sh btn-sm">Save profile</button>
+  </form>
+</div>
+
+<div class="card-sh p-3 mb-3">
+  <h6>Appearance</h6>
+  <form method="post">
+    <input type="hidden" name="form_type" value="appearance">
+    <div class="form-check form-switch mb-3">
+      <input class="form-check-input" type="checkbox" name="dark_mode" id="dm" {{ 'checked' if user['dark_mode'] }}>
+      <label class="form-check-label" for="dm">Dark mode</label>
+    </div>
+    <button class="btn btn-sh btn-sm">Save</button>
+  </form>
+</div>
+
+<div class="card-sh p-3 mb-3">
+  <h6>Privacy & Security</h6>
+  <form method="post">
+    <input type="hidden" name="form_type" value="privacy">
+    <div class="form-check form-switch mb-3">
+      <input class="form-check-input" type="checkbox" name="two_factor" id="tfa2" {{ 'checked' if user['two_factor_enabled'] }}>
+      <label class="form-check-label" for="tfa2">Two-factor authentication</label>
+    </div>
+    <button class="btn btn-sh btn-sm">Save</button>
+  </form>
+</div>
+
+<div class="card-sh p-3 mb-3">
+  <h6>Change password</h6>
+  <form method="post">
+    <input type="hidden" name="form_type" value="password">
+    <div class="mb-3">
+      <label class="form-label">Current password</label>
+      <input type="password" name="current_password" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">New password</label>
+      <input type="password" name="new_password" class="form-control" required minlength="6">
+    </div>
+    <button class="btn btn-sh btn-sm">Update password</button>
+  </form>
+</div>
+{% endblock %}

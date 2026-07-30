@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: streamhub-web
+  namespace: streamhub
+  labels:
+    app: streamhub
+spec:
+  # Kept at 1 on purpose: live-stream room state and upload-progress state
+  # live in the process's memory, and the database is a single SQLite file
+  # on a ReadWriteOnce volume. Running >1 replica right now would split
+  # live-stream signaling across pods (viewers could land on a different
+  # pod than the broadcaster) and risk concurrent SQLite writes. Move to a
+  # shared Postgres database, S3-backed storage, and a Redis-backed
+  # Socket.IO message queue before raising this — see README.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: streamhub
+  template:
+    metadata:
+      labels:
+        app: streamhub
+    spec:
+      containers:
+        - name: streamhub
+          image: streamhub:latest   # replace with your registry path, e.g. ghcr.io/you/streamhub:TAG
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: streamhub-config
+            - secretRef:
+                name: streamhub-secret
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: uploads
+              mountPath: /app/uploads
+            - name: processed
+              mountPath: /app/processed
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /login
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: streamhub-data
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: streamhub-uploads
+        - name: processed
+          persistentVolumeClaim:
+            claimName: streamhub-processed

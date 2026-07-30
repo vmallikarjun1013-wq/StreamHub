@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Go Live — StreamHub{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-broadcast-pin"></i> Live Streaming</h4>
+
+<div class="row">
+  <div class="col-lg-7 mb-4">
+    <div class="card-sh p-3">
+      <div class="player-wrap mb-3" style="aspect-ratio:16/9;">
+        <canvas id="outputCanvas" style="width:100%;height:100%;"></canvas>
+        <video id="inputVideo" class="d-none" playsinline></video>
+      </div>
+
+      {% if not active %}
+      <form method="post" action="{{ url_for('live_start') }}">
+        <div class="mb-2">
+          <input type="text" name="title" class="form-control" placeholder="Stream title">
+        </div>
+        <label class="form-label small text-secondary mb-2">Background filter</label>
+        <div class="bg-swatch-row mb-3" id="bgSwatchRow">
+          <label class="bg-swatch checked" data-key="none">
+            <input type="radio" name="background_filter" value="none" checked>
+            <span class="dot" style="background:repeating-linear-gradient(45deg,#333 0 4px,#222 4px 8px);"></span> None
+          </label>
+          <label class="bg-swatch" data-key="blur">
+            <input type="radio" name="background_filter" value="blur">
+            <span class="dot" style="background:linear-gradient(135deg,#4a5568,#2d3748);filter:blur(.5px);"></span> Blur
+          </label>
+          <label class="bg-swatch" data-key="office">
+            <input type="radio" name="background_filter" value="office">
+            <span class="dot" style="background:#e3ded1;"></span> Office
+          </label>
+          <label class="bg-swatch" data-key="classroom">
+            <input type="radio" name="background_filter" value="classroom">
+            <span class="dot" style="background:#d8d0b8;"></span> Classroom
+          </label>
+          <label class="bg-swatch" data-key="coding-room">
+            <input type="radio" name="background_filter" value="coding-room">
+            <span class="dot" style="background:#101820;"></span> Coding Room
+          </label>
+          <label class="bg-swatch" data-key="studio">
+            <input type="radio" name="background_filter" value="studio">
+            <span class="dot" style="background:#1e1e1e;"></span> Studio
+          </label>
+          <label class="bg-swatch" data-key="nature">
+            <input type="radio" name="background_filter" value="nature">
+            <span class="dot" style="background:#3c9650;"></span> Nature
+          </label>
+          <label class="bg-swatch" data-key="beach">
+            <input type="radio" name="background_filter" value="beach">
+            <span class="dot" style="background:#e6c98a;"></span> Beach
+          </label>
+          <label class="bg-swatch" data-key="space">
+            <input type="radio" name="background_filter" value="space">
+            <span class="dot" style="background:#05010f;"></span> Space
+          </label>
+          <label class="bg-swatch" data-key="city">
+            <input type="radio" name="background_filter" value="city">
+            <span class="dot" style="background:#33414f;"></span> City
+          </label>
+          <label class="bg-swatch" data-key="library">
+            <input type="radio" name="background_filter" value="library">
+            <span class="dot" style="background:#5a4a2c;"></span> Library
+          </label>
+          <label class="bg-swatch" data-key="coffee-shop">
+            <input type="radio" name="background_filter" value="coffee-shop">
+            <span class="dot" style="background:#6b4b3a;"></span> Coffee Shop
+          </label>
+          <label class="bg-swatch" data-key="green-screen">
+            <input type="radio" name="background_filter" value="green-screen">
+            <span class="dot" style="background:#00ff00;"></span> Green Screen
+          </label>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" id="previewBtn" class="btn btn-outline-light">Preview camera</button>
+          <button type="submit" class="btn btn-sh flex-grow-1"><i class="bi bi-broadcast"></i> Start Live</button>
+        </div>
+      </form>
+      {% else %}
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="live-badge position-static">LIVE — {{ active['title'] }}</span>
+        <a href="{{ url_for('watch_live', stream_id=active['id']) }}" class="btn btn-sh btn-sm">Open stream room</a>
+        <form method="post" action="{{ url_for('live_end') }}">
+          <button class="btn btn-outline-danger btn-sm">End stream</button>
+        </form>
+      </div>
+      {% endif %}
+      <p class="small text-secondary mt-2 mb-0">
+        Real-time AI background replacement runs in your browser via MediaPipe Selfie Segmentation —
+        no green screen needed. Click "Preview camera" to test it before going live.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sh-section-title"><span class="bar"></span> Other channels live now</div>
+    {% for s in live_channels %}
+    <a href="{{ url_for('watch_live', stream_id=s['id']) }}" class="card-sh p-2 mb-2 d-flex flex-row align-items-center gap-2 text-light text-decoration-none">
+      <img src="{{ url_for('media_avatar', filename=s['avatar']) if s['avatar'] and s['avatar']!='default_avatar.png' else 'https://api.dicebear.com/7.x/identicon/svg?seed=' ~ s['username'] }}" class="avatar-round" width="40" height="40">
+      <div class="flex-grow-1">
+        <div class="fw-semibold">{{ s['title'] }}</div>
+        <div class="text-secondary small">{{ s['username'] }} · <span class="sh-mono">{{ s['viewer_count'] }}</span> watching</div>
+      </div>
+      <span class="live-badge position-static">LIVE</span>
+    </a>
+    {% else %}
+    <p class="text-secondary">No one else is live right now.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/live.js') }}"></script>
+<script>
+function currentBgChoice() {
+  const checked = document.querySelector('#bgSwatchRow input[name="background_filter"]:checked');
+  return checked ? checked.value : 'none';
+}
+document.querySelectorAll('#bgSwatchRow .bg-swatch input').forEach(input => {
+  input.addEventListener('change', () => {
+    document.querySelectorAll('#bgSwatchRow .bg-swatch').forEach(el => el.classList.remove('checked'));
+    input.closest('.bg-swatch').classList.add('checked');
+    window.streamHubLive.setBackground(input.value);
+  });
+});
+const previewBtn = document.getElementById('previewBtn');
+if (previewBtn) {
+  previewBtn.addEventListener('click', () => {
+    window.streamHubLive.start(currentBgChoice());
+  });
+}
+</script>
+{% endblock %}

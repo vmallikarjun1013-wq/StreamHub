@@ -1,0 +1,31 @@
+services:
+  web:
+    build: .
+    image: streamhub:latest
+    container_name: streamhub
+    ports:
+      - "5000:5000"
+    environment:
+      # Override in a .env file (docker compose reads it automatically) —
+      # never commit a real secret key.
+      STREAMHUB_SECRET_KEY: ${STREAMHUB_SECRET_KEY:-change-this-to-a-long-random-value}
+      STREAMHUB_DEBUG: "0"
+      STREAMHUB_DB_PATH: /app/data/streamhub.db
+    volumes:
+      # Named volumes so uploads, processed videos, and the database
+      # survive `docker compose down` / image rebuilds.
+      - streamhub-db:/app/data
+      - streamhub-uploads:/app/uploads
+      - streamhub-processed:/app/processed
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/login').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  streamhub-db:
+  streamhub-uploads:
+  streamhub-processed:

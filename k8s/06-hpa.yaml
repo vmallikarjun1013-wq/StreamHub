@@ -1,0 +1,24 @@
+# Capped at 1 replica on purpose (see 03-deployment.yaml comment) — this
+# file exists as scaffolding so the autoscaling pipeline is already wired
+# up. Once you've moved the database to Postgres, uploads to S3-compatible
+# storage, and added a Redis message_queue to Flask-SocketIO, raise
+# maxReplicas here to actually scale horizontally.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: streamhub-web
+  namespace: streamhub
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: streamhub-web
+  minReplicas: 1
+  maxReplicas: 1
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

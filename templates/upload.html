@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Upload — StreamHub{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-cloud-arrow-up"></i> Upload a video</h4>
+
+<form method="post" enctype="multipart/form-data" id="uploadForm">
+  <div class="row">
+    <div class="col-lg-7 mb-4">
+      <div class="card-sh p-3 mb-3">
+        <label class="form-label">Video file</label>
+        <input type="file" name="video" id="videoInput" class="form-control" accept="video/*" required>
+        <div class="form-text">MP4, MOV, AVI, MKV, WEBM supported.</div>
+      </div>
+
+      <div class="card-sh p-3 mb-3">
+        <label class="form-label">Thumbnail (optional — auto-generated from the video if left blank)</label>
+        <input type="file" name="thumbnail" class="form-control" accept="image/*">
+        <div class="form-text"><i class="bi bi-stars"></i> AI Thumbnail Generator runs automatically via a video frame grab when no thumbnail is provided.</div>
+      </div>
+
+      <div class="card-sh p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <label class="form-label mb-0">Title</label>
+          <button type="button" id="aiTitleBtn" class="btn btn-outline-light btn-sm"><i class="bi bi-stars"></i> AI Title</button>
+        </div>
+        <input type="text" name="title" id="titleInput" class="form-control mb-3" placeholder="Give your video a title" required>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <label class="form-label mb-0">Description</label>
+          <button type="button" id="aiDescBtn" class="btn btn-outline-light btn-sm"><i class="bi bi-stars"></i> AI Description</button>
+        </div>
+        <textarea name="description" id="descInput" class="form-control" rows="4" placeholder="Tell viewers about your video"></textarea>
+      </div>
+
+      <div class="card-sh p-3 mb-3">
+        <label class="form-label">Tags <span class="text-secondary small">(comma-separated)</span></label>
+        <input type="text" name="tags" id="tagsInput" class="form-control mb-3" placeholder="e.g. tutorial, react, webdev">
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Category</label>
+            <select name="category" id="categoryInput" class="form-select">
+              {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Playlist</label>
+            <input type="text" name="playlist" class="form-control" placeholder="Optional playlist name">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Visibility</label>
+            <select name="visibility" class="form-select">
+              <option value="public">Public</option>
+              <option value="unlisted">Unlisted</option>
+              <option value="private">Private</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Schedule upload (optional)</label>
+            <input type="datetime-local" name="scheduled_at" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="comments_enabled" checked id="cm">
+          <label class="form-check-label" for="cm">Enable comments</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="age_restricted" id="ar">
+          <label class="form-check-label" for="ar">Age restriction (18+)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5 mb-4">
+      <div class="card-sh p-3 mb-3">
+        <h6 class="mb-1"><i class="bi bi-magic"></i> AI Video Effects</h6>
+        <p class="text-secondary small">Optional — applied to the video after upload via OpenCV + MediaPipe. Processing runs in the background so you can keep browsing.</p>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% set simple_effects = [
+            ("background-blur","Background Blur"),
+            ("background-replace","AI Background Replacement"),
+            ("cinematic-filter","Cinematic Filter"),
+            ("cartoon-filter","Cartoon Filter"),
+            ("anime-filter","Anime Filter"),
+            ("vintage-filter","Vintage Filter"),
+            ("black-white","Black & White"),
+            ("hdr-enhancement","HDR Enhancement"),
+            ("low-light-enhancement","Low Light Enhancement"),
+            ("beauty-filter","Beauty Filter (Face Smoothing)"),
+            ("noise-removal","AI Noise Removal"),
+            ("ai-upscaling","AI Upscaling"),
+          ] %}
+          {% for key, label in simple_effects %}
+          <label class="effect-chip" data-key="{{ key }}">
+            <input type="checkbox" name="effects" value="{{ key }}"> {{ label }}
+          </label>
+          {% endfor %}
+        </div>
+
+        <div id="bgPresetWrap" class="mb-2 d-none">
+          <label class="form-label small">Background replacement scene</label>
+          <select name="bg_replace_preset" class="form-select form-select-sm">
+            <option value="office">Office</option>
+            <option value="classroom">Classroom</option>
+            <option value="studio">Studio</option>
+            <option value="nature">Nature</option>
+            <option value="beach">Beach</option>
+            <option value="gaming-room">Gaming Room</option>
+            <option value="library">Library</option>
+          </select>
+          <div class="form-text">Custom image backgrounds are supported in the live-stream module.</div>
+        </div>
+
+        <div class="small text-secondary">
+          Also available server-side (used automatically, no toggle needed):
+          AI Color Correction · Video Stabilization · AI Subtitle Generation hooks (see README for plugging in a speech-to-text API key) · AI Voice Enhancement hook.
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-sh w-100 py-2" id="submitBtn">
+        <i class="bi bi-upload"></i> Publish video
+      </button>
+      <div class="form-text text-center mt-2">Large files with several AI effects may take a few minutes to process after upload.</div>
+    </div>
+  </div>
+</form>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('.effect-chip input').forEach(cb => {
+  cb.addEventListener('change', () => {
+    cb.closest('.effect-chip').classList.toggle('checked', cb.checked);
+    if (cb.value === 'background-replace') {
+      document.getElementById('bgPresetWrap').classList.toggle('d-none', !cb.checked);
+    }
+  });
+});
+
+async function callAiMetadata() {
+  const res = await fetch("{{ url_for('generate_ai_metadata') }}", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      category: document.getElementById('categoryInput').value,
+      tags: document.getElementById('tagsInput').value,
+      filename: (document.getElementById('videoInput').files[0] || {}).name || "video"
+    })
+  });
+  return res.json();
+}
+
+document.getElementById('aiTitleBtn').addEventListener('click', async () => {
+  const data = await callAiMetadata();
+  document.getElementById('titleInput').value = data.title;
+});
+document.getElementById('aiDescBtn').addEventListener('click', async () => {
+  const data = await callAiMetadata();
+  document.getElementById('descInput').value = data.description;
+  if (!document.getElementById('tagsInput').value) {
+    document.getElementById('tagsInput').value = data.hashtags.map(h => h.replace('#','')).join(', ');
+  }
+});
+
+document.getElementById('uploadForm').addEventListener('submit', () => {
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Uploading...';
+});
+</script>
+{% endblock %}

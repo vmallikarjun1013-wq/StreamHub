@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Edit video — StreamHub{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-pencil"></i> Edit video</h4>
+<div class="row">
+<div class="col-lg-7">
+<form method="post" enctype="multipart/form-data">
+  <div class="card-sh p-3 mb-3">
+    <label class="form-label">Title</label>
+    <input type="text" name="title" class="form-control mb-3" value="{{ video['title'] }}" required>
+    <label class="form-label">Description</label>
+    <textarea name="description" class="form-control mb-3" rows="4">{{ video['description'] }}</textarea>
+    <label class="form-label">Replace thumbnail</label>
+    <input type="file" name="thumbnail" class="form-control" accept="image/*">
+  </div>
+  <div class="card-sh p-3 mb-3">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Category</label>
+        <select name="category" class="form-select">
+          {% for c in categories %}
+          <option value="{{ c }}" {{ 'selected' if c == video['category'] }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Tags</label>
+        <input type="text" name="tags" class="form-control" value="{{ video['tags'] }}">
+      </div>
+    </div>
+    <label class="form-label">Visibility</label>
+    <select name="visibility" class="form-select mb-3">
+      <option value="public" {{ 'selected' if video['visibility']=='public' }}>Public</option>
+      <option value="unlisted" {{ 'selected' if video['visibility']=='unlisted' }}>Unlisted</option>
+      <option value="private" {{ 'selected' if video['visibility']=='private' }}>Private</option>
+    </select>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="comments_enabled" id="ce" {{ 'checked' if video['comments_enabled'] }}>
+      <label class="form-check-label" for="ce">Enable comments</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="age_restricted" id="ar2" {{ 'checked' if video['age_restricted'] }}>
+      <label class="form-check-label" for="ar2">Age restriction (18+)</label>
+    </div>
+  </div>
+  <button class="btn btn-sh">Save changes</button>
+  <a href="{{ url_for('my_videos') }}" class="btn btn-outline-light">Cancel</a>
+</form>
+</div>
+</div>
+{% endblock %}

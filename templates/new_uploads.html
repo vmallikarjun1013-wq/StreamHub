@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_video_card.html" import video_card %}
+{% block title %}New Uploads — StreamHub{% endblock %}
+{% block content %}
+<h4 class="mb-3"><i class="bi bi-collection-play"></i> New Uploads</h4>
+
+<div class="d-flex gap-2 overflow-auto pb-2 mb-3" style="scrollbar-width:none;">
+  <a href="{{ url_for('new_uploads', type='all') }}" class="category-pill {{ 'active' if active_type == 'all' }}">All</a>
+  <a href="{{ url_for('new_uploads', type='videos') }}" class="category-pill {{ 'active' if active_type == 'videos' }}">Videos</a>
+  <a href="{{ url_for('new_uploads', type='shorts') }}" class="category-pill {{ 'active' if active_type == 'shorts' }}">Shorts</a>
+</div>
+
+<div class="row">
+  {% for v in latest %}{{ video_card(v) }}{% endfor %}
+</div>
+{% if not latest %}
+<p class="text-secondary">Nothing uploaded yet — be the first!</p>
+{% endif %}
+{% endblock %}

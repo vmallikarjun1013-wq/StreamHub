@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_video_card.html" import video_card %}
+{% block title %}StreamHub — Home{% endblock %}
+{% block content %}
+
+<div class="d-flex gap-2 overflow-auto pb-2 mb-3" style="scrollbar-width:none;">
+  {% for c in ["All","Gaming","Education","Music","Movies","Sports","Technology","AI","Trending","Live","Shorts"] %}
+    <a href="{{ url_for('home', category=c) if c != 'All' else url_for('home') }}"
+       class="category-pill {{ 'active' if active_category == c }}">{{ c }}</a>
+  {% endfor %}
+</div>
+
+{% if live_now %}
+<h5 class="mb-3"><i class="bi bi-broadcast-pin text-danger"></i> Live now</h5>
+<div class="row mb-4">
+  {% for s in live_now %}
+  <div class="col-6 col-md-3 mb-3">
+    <a href="{{ url_for('watch_live', stream_id=s['id']) }}" class="text-decoration-none text-light">
+      <div class="video-thumb-wrap mb-2" style="background:linear-gradient(135deg,#7c5cff33,#ff3d5a33);">
+        <span class="live-badge">LIVE</span>
+        <div class="d-flex align-items-center justify-content-center h-100">
+          <i class="bi bi-camera-video fs-1 text-light-emphasis"></i>
+        </div>
+      </div>
+      <div class="title">{{ s['title'] }}</div>
+      <div class="meta">{{ s['username'] }} · {{ s['viewer_count'] }} watching</div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if query %}
+  <h5 class="mb-3">Search results for "{{ query }}"</h5>
+  <div class="row">{% for v in recent %}{{ video_card(v) }}{% endfor %}</div>
+  {% if not recent %}<p class="text-secondary">No videos matched your search.</p>{% endif %}
+{% else %}
+  {% if active_category == 'All' %}
+  <h5 class="mb-3">Recommended</h5>
+  <div class="row">{% for v in recommended %}{{ video_card(v) }}{% endfor %}</div>
+
+  <h5 class="mb-3 mt-2">🔥 Trending</h5>
+  <div class="row">{% for v in trending %}{{ video_card(v) }}{% endfor %}</div>
+
+  {% if shorts %}
+  <h5 class="mb-3 mt-2">Shorts</h5>
+  <div class="row">{% for v in shorts %}{{ video_card(v) }}{% endfor %}</div>
+  {% endif %}
+
+  <h5 class="mb-3 mt-2">Recently uploaded</h5>
+  <div class="row">{% for v in recent %}{{ video_card(v) }}{% endfor %}</div>
+  {% else %}
+  <h5 class="mb-3">{{ active_category }}</h5>
+  <div class="row">
+    {% for v in recent %}{{ video_card(v) }}{% endfor %}
+  </div>
+  {% if not recent %}<p class="text-secondary">No videos in this category yet — be the first to upload one!</p>{% endif %}
+  {% endif %}
+{% endif %}
+
+{% endblock %}

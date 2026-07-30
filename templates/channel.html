@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_video_card.html" import video_card %}
+{% block title %}{{ owner['username'] }} — StreamHub{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <img src="{{ url_for('media_avatar', filename=owner['avatar']) if owner['avatar']!='default_avatar.png' else 'https://api.dicebear.com/7.x/identicon/svg?seed=' ~ owner['username'] }}" class="avatar-round" width="80" height="80">
+  <div class="flex-grow-1">
+    <h4 class="mb-0">{{ owner['username'] }}</h4>
+    <div class="text-secondary small">{{ subs_count }} subscribers</div>
+    <p class="mb-0 small">{{ owner['bio'] }}</p>
+  </div>
+  {% if current_user and current_user['id'] != owner['id'] %}
+  <form method="post" action="{{ url_for('subscribe', channel_id=owner['id']) }}">
+    <button class="btn {{ 'btn-outline-light' if is_subscribed else 'btn-sh' }}">{{ 'Subscribed' if is_subscribed else 'Subscribe' }}</button>
+  </form>
+  {% endif %}
+</div>
+<div class="row">
+  {% for v in videos %}{{ video_card(v) }}{% else %}<p class="text-secondary">No public videos yet.</p>{% endfor %}
+</div>
+{% endblock %}

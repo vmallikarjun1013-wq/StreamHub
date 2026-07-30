@@ -1,0 +1,27 @@
+{% extends "admin/_admin_base.html" %}
+{% block title %}Admin — Videos{% endblock %}
+{% block admin_content %}
+<h4 class="mb-3">Videos</h4>
+<div class="table-responsive">
+<table class="table table-sh align-middle">
+<thead><tr><th>Title</th><th>Uploader</th><th>Category</th><th>Status</th><th>Views</th><th></th></tr></thead>
+<tbody>
+{% for v in videos %}
+<tr>
+  <td><a href="{{ url_for('watch', video_id=v['id']) }}" class="text-light">{{ v['title'] }}</a></td>
+  <td>{{ v['username'] }}</td>
+  <td>{{ v['category'] }}</td>
+  <td><span class="badge bg-secondary">{{ v['processing_status'] }}</span></td>
+  <td>{{ v['views'] }}</td>
+  <td class="text-end">
+    <form method="post" action="{{ url_for('admin_delete_video', video_id=v['id']) }}"
+          onsubmit="return confirm('Remove this video?');">
+      <button class="btn btn-sm btn-outline-danger">Remove</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

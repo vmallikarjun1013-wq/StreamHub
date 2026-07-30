@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Account — StreamHub{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <img src="{{ url_for('media_avatar', filename=user['avatar']) if user['avatar']!='default_avatar.png' else 'https://api.dicebear.com/7.x/identicon/svg?seed=' ~ user['username'] }}" class="avatar-round" width="72" height="72">
+  <div class="flex-grow-1">
+    <h5 class="mb-0">{{ user['username'] }}</h5>
+    <div class="text-secondary small">{{ user['email'] }}</div>
+    <div class="text-secondary small">{{ subs_count }} subscribers · {{ following_count }} following</div>
+  </div>
+  <a href="{{ url_for('account_settings') }}" class="btn btn-outline-light btn-sm"><i class="bi bi-gear"></i> Settings</a>
+</div>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#notif">Notifications</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#hist">Watch History</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#liked">Liked Videos</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#saved">Saved</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pl">Playlists</button></li>
+</ul>
+
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="notif">
+    {% if not notifications %}<p class="text-secondary">No notifications yet.</p>{% endif %}
+    {% for n in notifications %}
+    <div class="card-sh p-2 px-3 mb-2 small">{{ n['content'] }} <span class="text-secondary">— {{ n['created_at'] }}</span></div>
+    {% endfor %}
+  </div>
+  <div class="tab-pane fade" id="hist">
+    <div class="row">
+      {% for v in history %}
+      <div class="col-md-6 mb-2"><a href="{{ url_for('watch', video_id=v['id']) }}" class="text-light">{{ v['title'] }}</a> <span class="text-secondary small">by {{ v['username'] }}</span></div>
+      {% else %}<p class="text-secondary">No watch history yet.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="tab-pane fade" id="liked">
+    <div class="row">
+      {% for v in liked %}
+      <div class="col-md-6 mb-2"><a href="{{ url_for('watch', video_id=v['id']) }}" class="text-light">{{ v['title'] }}</a> <span class="text-secondary small">by {{ v['username'] }}</span></div>
+      {% else %}<p class="text-secondary">No liked videos yet.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="tab-pane fade" id="saved">
+    <div class="row">
+      {% for v in saved %}
+      <div class="col-md-6 mb-2"><a href="{{ url_for('watch', video_id=v['id']) }}" class="text-light">{{ v['title'] }}</a> <span class="text-secondary small">by {{ v['username'] }}</span></div>
+      {% else %}<p class="text-secondary">Nothing saved yet.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="tab-pane fade" id="pl">
+    {% for p in playlists %}
+    <span class="badge bg-secondary me-2 mb-2">{{ p['playlist'] }}</span>
+    {% else %}<p class="text-secondary">No playlists yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

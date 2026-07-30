@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% from "_video_card.html" import video_card %}
+{% block title %}{{ video['title'] }} — StreamHub{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <div class="player-wrap mb-3">
+      {% if video['processing_status'] == 'processing' %}
+        <div class="d-flex flex-column align-items-center justify-content-center text-secondary" style="aspect-ratio:16/9;">
+          <div class="spinner-border mb-2" id="processingSpinner"></div>
+          <div>AI effects are processing this video…</div>
+        </div>
+        <script>
+          const pid = {{ video['id'] }};
+          const poll = setInterval(async () => {
+            const r = await fetch(`/api/upload/progress/${pid}`);
+            const d = await r.json();
+            if (d.status !== 'processing') { clearInterval(poll); location.reload(); }
+          }, 3000);
+        </script>
+      {% else %}
+        <video controls preload="metadata" poster="{{ url_for('media_thumbnail', filename=video['thumbnail']) if video['thumbnail'] else '' }}">
+          <source src="{{ url_for('media_video', filename=video['filename']) }}">
+        </video>
+      {% endif %}
+    </div>
+
+    <h5>{{ video['title'] }}</h5>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+      <div class="text-secondary small">{{ video['views'] }} views · {{ video['category'] }}{% if video['age_restricted'] %} · <span class="badge bg-danger">18+</span>{% endif %}</div>
+      <div class="d-flex gap-2">
+        <form method="post" action="{{ url_for('react_video', video_id=video['id'], kind='like') }}">
+          <button class="btn btn-sm {{ 'btn-sh' if user_reaction=='like' else 'btn-outline-light' }}"><i class="bi bi-hand-thumbs-up"></i> {{ likes }}</button>
+        </form>
+        <form method="post" action="{{ url_for('react_video', video_id=video['id'], kind='dislike') }}">
+          <button class="btn btn-sm {{ 'btn-sh' if user_reaction=='dislike' else 'btn-outline-light' }}"><i class="bi bi-hand-thumbs-down"></i> {{ dislikes }}</button>
+        </form>
+        <form method="post" action="{{ url_for('save_video', video_id=video['id']) }}">
+          <button class="btn btn-sm btn-outline-light"><i class="bi bi-bookmark{{ '-fill' if is_saved }}"></i> {{ 'Saved' if is_saved else 'Save' }}</button>
+        </form>
+        <button class="btn btn-sm btn-outline-light" onclick="navigator.clipboard.writeText(window.location.href); this.innerText='Copied!'"><i class="bi bi-share"></i> Share</button>
+        <a class="btn btn-sm btn-outline-light" download href="{{ url_for('media_video', filename=video['filename']) }}"><i class="bi bi-download"></i></a>
+      </div>
+    </div>
+
+    <div class="card-sh p-3 mb-3">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <img src="{{ url_for('media_avatar', filename=video['avatar']) if video['avatar'] and video['avatar']!='default_avatar.png' else 'https://api.dicebear.com/7.x/identicon/svg?seed=' ~ video['username'] }}" class="avatar-round" width="44" height="44">
+        <div class="flex-grow-1">
+          <a href="{{ url_for('channel', user_id=video['owner_id']) }}" class="text-light fw-semibold">{{ video['username'] }}</a>
+          <div class="text-secondary small">{{ subscribers }} subscribers</div>
+        </div>
+        {% if current_user and current_user['id'] != video['owner_id'] %}
+        <form method="post" action="{{ url_for('subscribe', channel_id=video['owner_id']) }}">
+          <button class="btn btn-sm {{ 'btn-outline-light' if is_subscribed else 'btn-sh' }}">{{ 'Subscribed' if is_subscribed else 'Subscribe' }}</button>
+        </form>
+        {% endif %}
+      </div>
+      <p class="mb-1" style="white-space:pre-line;">{{ video['description'] }}</p>
+      {% if video['tags'] %}<p class="small text-secondary mb-2">Tags: {{ video['tags'] }}</p>{% endif %}
+      <div class="small text-info"><i class="bi bi-stars"></i> {{ ai_summary }}</div>
+    </div>
+
+    {% if video['comments_enabled'] %}
+    <div class="card-sh p-3 mb-4">
+      <h6 class="mb-3">{{ comments|length }} Comments</h6>
+      {% if current_user %}
+      <form method="post" action="{{ url_for('add_comment', video_id=video['id']) }}" class="d-flex gap-2 mb-3">
+        <input type="text" name="content" class="form-control" placeholder="Add a comment..." required>
+        <button class="btn btn-sh">Post</button>
+      </form>
+      {% else %}
+      <p class="text-secondary small"><a href="{{ url_for('login') }}">Log in</a> to comment.</p>
+      {% endif %}
+      {% for c in comments %}
+      <div class="d-flex gap-2 mb-3">
+        <img src="{{ url_for('media_avatar', filename=c['avatar']) if c['avatar'] and c['avatar']!='default_avatar.png' else 'https://api.dicebear.com/7.x/identicon/svg?seed=' ~ c['username'] }}" class="avatar-round" width="32" height="32">
+        <div>
+          <div class="small"><strong>{{ c['username'] }}</strong> <span class="text-secondary">{{ c['created_at'] }}</span></div>
+          <div>{{ c['content'] }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <h6 class="mb-3">Up next</h6>
+    <div class="row">
+      {% for v in recommended %}
+        <div class="col-12">{{ video_card(v) }}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

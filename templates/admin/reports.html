@@ -1,0 +1,42 @@
+{% extends "admin/_admin_base.html" %}
+{% block title %}Admin — Reports{% endblock %}
+{% block admin_content %}
+<h4 class="mb-3">Reports</h4>
+<div class="table-responsive mb-4">
+<table class="table table-sh align-middle">
+<thead><tr><th>Type</th><th>Target ID</th><th>Reason</th><th>Status</th><th>Reported</th></tr></thead>
+<tbody>
+{% for r in reports %}
+<tr>
+  <td class="text-capitalize">{{ r['target_type'] }}</td>
+  <td>{{ r['target_id'] }}</td>
+  <td>{{ r['reason'] }}</td>
+  <td><span class="badge bg-warning text-dark">{{ r['status'] }}</span></td>
+  <td class="small text-secondary">{{ r['created_at'] }}</td>
+</tr>
+{% else %}<tr><td colspan="5" class="text-secondary">No reports.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+
+<h5 class="mb-3"><i class="bi bi-robot"></i> AI-flagged comments</h5>
+<div class="table-responsive">
+<table class="table table-sh align-middle">
+<thead><tr><th>Comment</th><th>User</th><th>Video</th><th></th></tr></thead>
+<tbody>
+{% for c in flagged_comments %}
+<tr>
+  <td>{{ c['content'] }}</td>
+  <td>{{ c['username'] }}</td>
+  <td>{{ c['video_title'] }}</td>
+  <td class="text-end">
+    <form method="post" action="{{ url_for('admin_delete_comment', comment_id=c['id']) }}">
+      <button class="btn btn-sm btn-outline-danger">Remove</button>
+    </form>
+  </td>
+</tr>
+{% else %}<tr><td colspan="4" class="text-secondary">Nothing flagged.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

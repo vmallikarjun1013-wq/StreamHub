@@ -1,0 +1,40 @@
+# Optional — only needed if you're exposing this through an nginx-ingress
+# controller with a real domain + TLS. Delete this file if you're using
+# your cloud provider's LoadBalancer Service type instead, or Render/Fly/etc.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: streamhub-ingress
+  namespace: streamhub
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    # Required for Socket.IO's WebSocket transport (live-stream signaling
+    # and live chat) to upgrade correctly through the ingress.
+    nginx.ingress.kubernetes.io/proxy-set-headers: "streamhub/websocket-headers"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: ["streamhub.example.com"]
+      secretName: streamhub-tls
+  rules:
+    - host: streamhub.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: streamhub-web
+                port:
+                  number: 80
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: websocket-headers
+  namespace: streamhub
+data:
+  Upgrade: "$http_upgrade"
+  Connection: "upgrade"

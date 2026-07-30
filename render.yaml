@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: streamhub
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn --worker-class gthread --threads 8 -w 1 --timeout 120 app:app"
+    envVars:
+      - key: STREAMHUB_SECRET_KEY
+        generateValue: true
+      - key: STREAMHUB_DEBUG
+        value: "0"
+      - key: PYTHON_VERSION
+        value: "3.12.0"

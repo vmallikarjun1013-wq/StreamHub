@@ -1,0 +1,26 @@
+{% macro video_card(v) %}
+<div class="col-6 col-md-4 col-lg-3 mb-4">
+  <a href="{{ url_for('watch', video_id=v['id']) }}" class="video-card text-decoration-none text-light d-block">
+    <div class="video-thumb-wrap mb-2">
+      {% if v['thumbnail'] %}
+        <img src="{{ url_for('media_thumbnail', filename=v['thumbnail']) }}" alt="{{ v['title'] }}">
+      {% else %}
+        <img src="https://placehold.co/400x225/18181f/555?text=StreamHub" alt="{{ v['title'] }}">
+      {% endif %}
+      {% if v['duration'] %}
+        <span class="video-duration-badge">{{ '%d:%02d' % ((v['duration']|int) // 60, (v['duration']|int) % 60) }}</span>
+      {% endif %}
+      {% if v['is_short'] %}<span class="live-badge" style="background:#7c5cff;">SHORT</span>{% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      <img src="{{ url_for('media_avatar', filename=v['avatar']) if v['avatar'] and v['avatar'] != 'default_avatar.png' else 'https://api.dicebear.com/7.x/identicon/svg?seed=' ~ v['username'] }}"
+           class="avatar-sm" alt="{{ v['username'] }}">
+      <div>
+        <div class="title">{{ v['title'] }}</div>
+        <div class="meta">{{ v['username'] }}</div>
+        <div class="meta">{{ v['views'] }} views{% if v['processing_status'] == 'processing' %} · <span class="text-warning">AI processing…</span>{% endif %}</div>
+      </div>
+    </div>
+  </a>
+</div>
+{% endmacro %}

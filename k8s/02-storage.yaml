@@ -1,0 +1,36 @@
+# ReadWriteOnce is sufficient because this app runs as a single replica
+# (see deployment.yaml comment for why). If you outgrow that, migrate the
+# database off SQLite and uploads off local disk (e.g. S3) before raising
+# either the replica count or switching these to ReadWriteMany.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: streamhub-data
+  namespace: streamhub
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: streamhub-uploads
+  namespace: streamhub
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: streamhub-processed
+  namespace: streamhub
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi

@@ -1,0 +1,21 @@
+{% extends "admin/_admin_base.html" %}
+{% block title %}Admin — Live Streams{% endblock %}
+{% block admin_content %}
+<h4 class="mb-3">Live Streams</h4>
+<div class="table-responsive">
+<table class="table table-sh align-middle">
+<thead><tr><th>Title</th><th>Streamer</th><th>Status</th><th>Peak viewers</th><th>Started</th></tr></thead>
+<tbody>
+{% for s in streams %}
+<tr>
+  <td>{{ s['title'] }}</td>
+  <td>{{ s['username'] }}</td>
+  <td><span class="badge {{ 'bg-danger' if s['status']=='live' else 'bg-secondary' }}">{{ s['status'] }}</span></td>
+  <td>{{ s['viewer_count'] }}</td>
+  <td class="small text-secondary">{{ s['started_at'] }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}
